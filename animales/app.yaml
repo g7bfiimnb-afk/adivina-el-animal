@@ -1,0 +1,7 @@
+# Google App Engine - Entorno Estándar (capa gratuita)
+runtime: nodejs20
+instance_class: F1
+
+automatic_scaling:
+  min_instances: 0   # escala a cero cuando nadie lo usa
+  max_instances: 1   # nunca levanta más de una instancia

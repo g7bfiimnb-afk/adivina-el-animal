@@ -1,0 +1,287 @@
+'use strict';
+/* =====================================================================
+   ADIVINA EL ANIMAL POR SU SONIDO
+   Todo corre en el navegador: Web Audio (sonidos), speechSynthesis (voz)
+   y localStorage (progreso). No necesita base de datos.
+   ===================================================================== */
+
+/* ---------- 1. SONIDOS DE ARCHIVO (OPCIONAL) ----------
+   Para usar un .mp3 propio, copia el archivo en public/sounds/ y escribe
+   aquí su ruta. Si queda vacío, se usa el sonido sintetizado.
+   Ejemplo:  perro: 'sounds/perro.mp3'                              */
+const SOUND_FILES = {
+  // perro: 'sounds/perro.mp3',
+};
+
+/* ---------- 2. DATOS DE ANIMALES ----------
+   snd = lista de "notas" sintetizadas:
+   t=tipo de onda | f=[frecuencia inicial, final] | s=inicio (seg) | d=duración
+   v=volumen | lp=filtro pasa-bajos | vib=[velocidad Hz, profundidad]      */
+const ANIMALS = {
+  perro:   { emoji:'🐶', name:'Perro',    say:'¡Guau, guau!',
+    fact:'Los perros pueden oír sonidos que las personas no escuchamos.',
+    snd:[{t:'sawtooth',f:[420,200],s:0,d:.16,v:.4,lp:1800},{t:'sawtooth',f:[440,190],s:.28,d:.18,v:.4,lp:1800},{t:'noise',s:0,d:.12,v:.15,lp:2500},{t:'noise',s:.28,d:.12,v:.15,lp:2500}]},
+  gato:    { emoji:'🐱', name:'Gato',     say:'¡Miauuu!',
+    fact:'Los gatos pasan durmiendo más de la mitad del día.',
+    snd:[{t:'sawtooth',f:[500,950],s:0,d:.3,v:.25,lp:2600,vib:[6,15]},{t:'sawtooth',f:[950,480],s:.3,d:.45,v:.25,lp:2200,vib:[6,15]}]},
+  vaca:    { emoji:'🐮', name:'Vaca',     say:'¡Muuuuu!',
+    fact:'Una vaca puede tomar más de 100 litros de agua al día.',
+    snd:[{t:'sawtooth',f:[140,120],s:0,d:1.3,v:.45,lp:650,vib:[5,6]},{t:'sine',f:[70,60],s:0,d:1.3,v:.35}]},
+  gallo:   { emoji:'🐔', name:'Gallo',    say:'¡Kikirikí!',
+    fact:'¡El gallo canta al amanecer para avisar que sale el sol!',
+    snd:[{t:'sawtooth',f:[600,800],s:0,d:.16,v:.28,lp:3000},{t:'sawtooth',f:[800,1000],s:.2,d:.14,v:.28,lp:3000},{t:'sawtooth',f:[1000,800],s:.38,d:.12,v:.28,lp:3000},{t:'sawtooth',f:[850,1100],s:.55,d:.7,v:.28,lp:3000,vib:[9,25]}]},
+  cerdo:   { emoji:'🐷', name:'Cerdo',    say:'¡Oinc, oinc!',
+    fact:'Los cerdos son muy inteligentes y les encanta revolcarse en el lodo para refrescarse.',
+    snd:[{t:'sawtooth',f:[220,130],s:0,d:.22,v:.4,lp:900,vib:[40,25]},{t:'sawtooth',f:[210,120],s:.32,d:.24,v:.4,lp:900,vib:[40,25]},{t:'noise',s:0,d:.2,v:.12,lp:700}]},
+  oveja:   { emoji:'🐑', name:'Oveja',    say:'¡Beee, beee!',
+    fact:'La lana de una oveja se usa para hacer suéteres calientitos.',
+    snd:[{t:'sawtooth',f:[380,340],s:0,d:.9,v:.3,lp:1400,vib:[28,45]}]},
+  leon:    { emoji:'🦁', name:'León',     say:'¡Roaaar!',
+    fact:'El rugido de un león se puede escuchar a 8 kilómetros de distancia.',
+    snd:[{t:'sawtooth',f:[110,60],s:0,d:1.6,v:.5,lp:700,vib:[22,18]},{t:'noise',s:0,d:1.6,v:.3,lp:500}]},
+  elefante:{ emoji:'🐘', name:'Elefante', say:'¡Prrruuuu!',
+    fact:'Los elefantes usan su trompa como manguera, como mano y hasta como trompeta.',
+    snd:[{t:'sawtooth',f:[300,750],s:0,d:.25,v:.35,lp:2200,vib:[14,25]},{t:'sawtooth',f:[750,520],s:.25,d:.9,v:.35,lp:2200,vib:[14,25]}]},
+  mono:    { emoji:'🐵', name:'Mono',     say:'¡Uh uh, ah ah!',
+    fact:'Los monos se comunican con gestos, gritos y ¡hasta con caras graciosas!',
+    snd:[{t:'triangle',f:[500,800],s:0,d:.12,v:.4},{t:'triangle',f:[500,800],s:.2,d:.12,v:.4},{t:'triangle',f:[800,550],s:.42,d:.15,v:.4},{t:'triangle',f:[800,550],s:.62,d:.15,v:.4},{t:'triangle',f:[500,850],s:.9,d:.12,v:.4},{t:'triangle',f:[500,850],s:1.1,d:.12,v:.4}]},
+  lobo:    { emoji:'🐺', name:'Lobo',     say:'¡Auuuuu!',
+    fact:'Los lobos aúllan para comunicarse con su manada, incluso a kilómetros de distancia.',
+    snd:[{t:'sine',f:[350,800],s:0,d:1.0,v:.45,vib:[5,10]},{t:'sine',f:[800,500],s:1.0,d:1.2,v:.45,vib:[6,14]}]},
+  rana:    { emoji:'🐸', name:'Rana',     say:'¡Crooac, crooac!',
+    fact:'Las ranas pueden saltar hasta veinte veces el largo de su cuerpo.',
+    snd:[{t:'square',f:[220,420],s:0,d:.1,v:.25,lp:1100,vib:[40,40]},{t:'square',f:[220,420],s:.18,d:.1,v:.25,lp:1100,vib:[40,40]},{t:'square',f:[200,380],s:.5,d:.12,v:.25,lp:1100,vib:[40,40]},{t:'square',f:[200,380],s:.7,d:.12,v:.25,lp:1100,vib:[40,40]}]},
+  buho:    { emoji:'🦉', name:'Búho',     say:'¡Uuu, uuu!',
+    fact:'Los búhos pueden girar la cabeza casi por completo para ver hacia atrás.',
+    snd:[{t:'sine',f:[380,320],s:0,d:.4,v:.5,lp:700},{t:'sine',f:[380,320],s:.6,d:.4,v:.5,lp:700},{t:'sine',f:[380,300],s:1.2,d:.6,v:.5,lp:700}]}
+};
+const ALL = Object.keys(ANIMALS);
+
+const LEVELS = {
+  1:{ icon:'🐄', title:'Nivel 1: Granja y Mascotas', desc:'Animales de casa y de la granja',
+      pool:['perro','gato','vaca','gallo','cerdo','oveja'] },
+  2:{ icon:'🌴', title:'Nivel 2: Selva y Bosque', desc:'Animales salvajes',
+      pool:['leon','elefante','mono','lobo','rana','buho'] },
+  3:{ icon:'🏆', title:'Nivel 3: Desafío Experto', desc:'¡Todos mezclados! Cuida tu racha',
+      pool:ALL }
+};
+const ROUNDS = 6;
+
+/* ---------- 3. MOTOR DE AUDIO (Web Audio API) ---------- */
+let ctx = null;
+function ac(){
+  if(!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if(ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+function noiseBuffer(c){
+  const b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+  return b;
+}
+/* Reproduce una "nota" sintetizada */
+function note(n, base=0){
+  const c = ac(), t0 = c.currentTime + base + (n.s||0), v = n.v||.3, end = t0 + n.d;
+  const g = c.createGain();
+  g.gain.setValueAtTime(.0001, t0);
+  g.gain.exponentialRampToValueAtTime(v, t0+.02);
+  g.gain.setValueAtTime(v, t0 + Math.max(.03, n.d-.08));
+  g.gain.exponentialRampToValueAtTime(.0001, end);
+  let src;
+  if(n.t === 'noise'){
+    src = c.createBufferSource(); src.buffer = noiseBuffer(c); src.loop = true;
+  } else {
+    src = c.createOscillator(); src.type = n.t || 'sawtooth';
+    src.frequency.setValueAtTime(n.f[0], t0);
+    src.frequency.exponentialRampToValueAtTime(n.f[1] || n.f[0], end);
+    if(n.vib){ // modulación de frecuencia (vibrato)
+      const l = c.createOscillator(), lg = c.createGain();
+      l.frequency.value = n.vib[0]; lg.gain.value = n.vib[1];
+      l.connect(lg); lg.connect(src.frequency); l.start(t0); l.stop(end+.05);
+    }
+  }
+  let out = src;
+  if(n.lp){ const f = c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=n.lp; src.connect(f); out=f; }
+  out.connect(g); g.connect(c.destination);
+  src.start(t0); src.stop(end+.05);
+}
+const sfx = {
+  good(){ [523,659,784,1047].forEach((f,i)=>note({t:'triangle',f:[f,f],s:i*.1,d:.18,v:.35})); },
+  bad(){  note({t:'square',f:[220,160],s:0,d:.18,v:.2,lp:900}); note({t:'square',f:[170,110],s:.2,d:.3,v:.2,lp:900}); },
+  win(){  [523,659,784,659,784,1047].forEach((f,i)=>note({t:'triangle',f:[f,f],s:i*.12,d:.22,v:.35})); }
+};
+
+/* ---------- 4. VOZ (speechSynthesis) ---------- */
+function speak(text, opts={}){
+  if(!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(text);
+  const vs = speechSynthesis.getVoices();
+  const v = vs.find(x=>x.lang==='es-MX') || vs.find(x=>x.lang==='es-US') || vs.find(x=>x.lang.startsWith('es'));
+  if(v) u.voice = v;
+  u.lang = v ? v.lang : 'es-MX';
+  u.rate = opts.rate || 0.95; u.pitch = opts.pitch || 1.2;
+  if(opts.cancel !== false) speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = ()=>{};
+
+/* Sonido del animal: archivo .mp3 (si existe) o síntesis + onomatopeya */
+let soundTimer = null;
+function playAnimal(key){
+  const a = ANIMALS[key];
+  clearTimeout(soundTimer);
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  if(SOUND_FILES[key]){
+    const au = new Audio(SOUND_FILES[key]);
+    au.play().catch(()=>synth(key));
+    return;
+  }
+  synth(key);
+  function synth(k){
+    const notes = ANIMALS[k].snd;
+    notes.forEach(n=>note(n));
+    const total = Math.max(...notes.map(n=>(n.s||0)+n.d));
+    // la onomatopeya se dice justo después del efecto de sonido
+    soundTimer = setTimeout(()=>speak(a.say,{rate:.9,pitch:1.4}), total*1000+150);
+  }
+}
+
+/* ---------- 5. PROGRESO (localStorage) ---------- */
+const KEY = 'adivinaAnimalProgreso';
+function loadProg(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
+function saveProg(p){ try{ localStorage.setItem(KEY, JSON.stringify(p)); }catch(e){} }
+
+/* ---------- 6. ESTADO Y PANTALLAS ---------- */
+const $ = s => document.querySelector(s);
+const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+let S = null; // estado de la partida
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id===id));
+  window.scrollTo(0,0);
+}
+
+function renderLevels(){
+  const prog = loadProg();
+  $('#levelList').innerHTML = '';
+  Object.entries(LEVELS).forEach(([n,L])=>{
+    const st = prog[n] || 0;
+    const b = document.createElement('button');
+    b.className = 'level';
+    b.innerHTML = `<span class="ico">${L.icon}</span><span><b>${L.title}</b><small>${L.desc}</small></span>
+                   <span class="st">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</span>`;
+    b.onclick = ()=>startLevel(+n);
+    $('#levelList').appendChild(b);
+  });
+  show('levels');
+}
+
+function startLevel(n){
+  const L = LEVELS[n];
+  S = { n, pool:L.pool, queue:shuffle(L.pool).slice(0,ROUNDS), idx:0,
+        firstTry:0, streak:0, best:0, stars:0, missed:false, locked:false, cur:null };
+  $('#levelTitle').textContent = L.title;
+  updateHud();
+  show('game');
+  nextRound();
+  speak('Presiona el botón verde para escuchar el sonido', {pitch:1.2});
+}
+
+function updateHud(){
+  $('#bar').style.width = (S.idx/ROUNDS*100) + '%';
+  $('#streak').textContent = '🔥 ' + S.streak;
+  $('#stars').textContent = '⭐ ' + S.stars;
+}
+
+function nextRound(){
+  if(S.idx >= ROUNDS) return finish();
+  S.cur = S.queue[S.idx]; S.missed = false; S.locked = false;
+  const distract = shuffle(S.pool.filter(k=>k!==S.cur)).slice(0,3);
+  const opts = shuffle([S.cur, ...distract]);
+  const box = $('#cards'); box.innerHTML = '';
+  opts.forEach(k=>{
+    const a = ANIMALS[k];
+    const b = document.createElement('button');
+    b.className = 'card';
+    b.innerHTML = `<span class="em">${a.emoji}</span><span class="nm">${a.name}</span>`;
+    b.onclick = ()=>choose(k, b);
+    box.appendChild(b);
+  });
+  $('#hint').textContent = `Pregunta ${S.idx+1} de ${ROUNDS}: ¿qué animal hace este sonido?`;
+  updateHud();
+}
+
+function choose(k, el){
+  if(S.locked || el.disabled) return;
+  if(k === S.cur){
+    S.locked = true;
+    el.classList.add('correct');
+    sfx.good();
+    if(!S.missed){ S.firstTry++; S.stars++; S.streak++; S.best = Math.max(S.best, S.streak); }
+    updateHud();
+    setTimeout(()=>{ speak('¡Muy bien! Es el ' + ANIMALS[k].name.toLowerCase()); showFact(k); }, 700);
+  } else {
+    S.missed = true; S.streak = 0; updateHud();
+    el.classList.add('wrong'); el.disabled = true;
+    sfx.bad();
+    setTimeout(()=>speak('¡Casi! Inténtalo otra vez'), 400);
+  }
+}
+
+function showFact(k){
+  const a = ANIMALS[k];
+  $('#factEmoji').textContent = a.emoji;
+  $('#factTitle').textContent = a.name;
+  $('#factSay').textContent = a.say;
+  $('#factText').textContent = '💡 ' + a.fact;
+  $('#factModal').classList.add('open');
+  setTimeout(()=>speak('Dato curioso. ' + a.fact, {cancel:false}), 1800);
+}
+
+function finish(){
+  $('#bar').style.width = '100%';
+  const stars = S.firstTry >= 5 ? 3 : S.firstTry >= 3 ? 2 : 1;
+  const prog = loadProg();
+  if((prog[S.n]||0) < stars){ prog[S.n] = stars; saveProg(prog); }
+  $('#resStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3-stars);
+  $('#resTitle').textContent = stars===3 ? '¡Eres un experto!' : stars===2 ? '¡Muy bien hecho!' : '¡Buen intento!';
+  $('#resEmoji').textContent = stars===3 ? '🏆' : stars===2 ? '🎉' : '👏';
+  $('#resText').textContent = `Acertaste ${S.firstTry} de ${ROUNDS} a la primera. Mejor racha: ${S.best} 🔥`;
+  $('#btnNext').style.display = S.n < 3 ? '' : 'none';
+  show('result');
+  sfx.win(); confetti();
+  setTimeout(()=>speak(`¡Felicidades! Ganaste ${stars} ${stars===1?'estrella':'estrellas'}`), 900);
+}
+
+/* ---------- 7. CONFETI (canvas) ---------- */
+function confetti(){
+  const cv = $('#confetti'), g = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#ff7a59','#ffd23f','#3bb8ff','#34c759','#ff4d6d','#b388ff'];
+  const ps = Array.from({length:140},()=>({
+    x:Math.random()*cv.width, y:-20-Math.random()*cv.height*.5,
+    w:6+Math.random()*8, h:10+Math.random()*10, c:cols[Math.floor(Math.random()*cols.length)],
+    vy:2+Math.random()*4, vx:-2+Math.random()*4, r:Math.random()*6, vr:-.2+Math.random()*.4 }));
+  const t0 = performance.now();
+  (function frame(t){
+    g.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.r+=p.vr;
+      g.save(); g.translate(p.x,p.y); g.rotate(p.r); g.fillStyle=p.c; g.fillRect(-p.w/2,-p.h/2,p.w,p.h); g.restore(); });
+    if(t-t0 < 4000) requestAnimationFrame(frame); else g.clearRect(0,0,cv.width,cv.height);
+  })(t0);
+}
+
+/* ---------- 8. EVENTOS ---------- */
+$('#btnPlay').onclick = ()=>{ ac(); renderLevels(); speak('Elige un nivel'); };
+$('#btnListen').onclick = ()=>{
+  if(!S) return;
+  const b = $('#btnListen'); b.classList.remove('speaking'); void b.offsetWidth; b.classList.add('speaking');
+  playAnimal(S.cur);
+};
+$('#btnContinue').onclick = ()=>{ $('#factModal').classList.remove('open'); speechSynthesis.cancel(); S.idx++; nextRound(); };
+$('#btnHome').onclick = ()=>{ speechSynthesis.cancel(); renderLevels(); };
+$('#btnRestart').onclick = ()=>startLevel(S.n);
+$('#btnAgain').onclick = ()=>startLevel(S.n);
+$('#btnNext').onclick = ()=>startLevel(S.n+1);
+$('#btnMenu').onclick = renderLevels;
+$('#btnReset').onclick = ()=>{ if(confirm('¿Borrar todas tus estrellas y empezar de nuevo?')){ saveProg({}); renderLevels(); } };

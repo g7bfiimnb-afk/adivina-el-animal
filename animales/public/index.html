@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adivina el Animal 🐾</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<main>
+  <!-- BIENVENIDA -->
+  <section id="welcome" class="screen active">
+    <div class="logo">🐶🐮🦁</div>
+    <h1>Adivina el Animal<br>por su Sonido</h1>
+    <p class="sub">¡Escucha con atención y elige al animal!</p>
+    <button class="btn giant pulse" id="btnPlay">▶ JUGAR</button>
+  </section>
+
+  <!-- SELECTOR DE NIVEL -->
+  <section id="levels" class="screen">
+    <h2>Elige tu nivel</h2>
+    <div id="levelList"></div>
+    <button class="btn small ghost" id="btnReset">🗑️ Reiniciar progreso</button>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="game" class="screen">
+    <header class="hud">
+      <button class="icon-btn" id="btnHome" aria-label="Menú">🏠</button>
+      <div class="progress"><div id="bar"></div></div>
+      <div class="stats"><span id="streak">🔥 0</span> <span id="stars">⭐ 0</span></div>
+      <button class="icon-btn" id="btnRestart" aria-label="Reiniciar nivel">🔄</button>
+    </header>
+    <h3 id="levelTitle"></h3>
+    <button class="btn giant listen" id="btnListen">Escuchar Sonido 🔊</button>
+    <p id="hint" class="sub">¿Qué animal hace este sonido?</p>
+    <div id="cards"></div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section id="result" class="screen">
+    <div class="logo" id="resEmoji">🏆</div>
+    <h2 id="resTitle">¡Nivel completado!</h2>
+    <div id="resStars" class="big-stars"></div>
+    <p id="resText" class="sub"></p>
+    <div class="row">
+      <button class="btn" id="btnAgain">🔁 Jugar otra vez</button>
+      <button class="btn" id="btnNext">➡️ Siguiente nivel</button>
+      <button class="btn ghost" id="btnMenu">📋 Niveles</button>
+    </div>
+  </section>
+</main>
+
+<!-- DATO CURIOSO -->
+<div id="factModal" class="modal">
+  <div class="fact-card">
+    <div class="fact-emoji" id="factEmoji"></div>
+    <h3 id="factTitle"></h3>
+    <p class="say" id="factSay"></p>
+    <p id="factText"></p>
+    <button class="btn" id="btnContinue">Siguiente ➡️</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
