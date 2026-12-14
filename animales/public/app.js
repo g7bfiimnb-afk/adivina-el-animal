@@ -121,18 +121,19 @@ const ANIMALS = {
 const ALL = Object.keys(ANIMALS);
 
 const LEVELS = {
-  1:{ icon:'🐄', color:'#ff7a59', title:'Nivel 1: Granja y Mascotas', desc:'Animales de casa y de la granja',
+  1:{ icon:'🐄', emojis:'🐄🐶', title:'Nivel 1: Granja y Mascotas', desc:'Animales de casa y de la granja',
       pool:['perro','gato','vaca','gallo','cerdo','oveja'] },
-  2:{ icon:'🦁', color:'#34c759', title:'Nivel 2: Selva y Bosque', desc:'Animales salvajes',
+  2:{ icon:'🦁', emojis:'🦁🐵', title:'Nivel 2: Selva y Bosque', desc:'Animales salvajes',
       pool:['leon','elefante','mono','lobo','rana','buho'] },
-  3:{ icon:'🐬', color:'#3bb8ff', title:'Nivel 3: Animales del Mar', desc:'Ballenas, delfines y más',
+  3:{ icon:'🐬', emojis:'🐬🐋', title:'Nivel 3: Animales del Mar', desc:'Ballenas, delfines y más',
       pool:['ballena','delfin','foca','pinguino','nutria','gaviota'] },
-  4:{ icon:'🐼', color:'#ff4d6d', title:'Nivel 4: En Peligro de Extinción', desc:'Animales que debemos proteger',
+  4:{ icon:'🐼', emojis:'🐼🦏', title:'Nivel 4: En Peligro de Extinción', desc:'Animales que debemos proteger',
       pool:['tigre','gorila','orangutan','rinoceronte','jaguar','panda'] },
-  5:{ icon:'🏆', color:'#9b7bff', special:true, title:'Nivel 5: Desafío Experto', desc:'¡Todos los animales mezclados! Cuida tu racha',
+  5:{ icon:'🏆', emojis:'🏆', title:'Nivel 5: Desafío Experto', desc:'¡Todos los animales mezclados! Cuida tu racha',
       pool:ALL }
 };
 const ROUNDS = 6;
+const UNLOCK_STARS = 2; // estrellas necesarias en el nivel anterior (pon 0 para abrir todos)
 
 /* ---------- 3. MOTOR DE AUDIO (Web Audio API) ---------- */
 let ctx = null;
@@ -233,22 +234,35 @@ function show(id){
 /* Estrellas: la misma ⭐ siempre; las que faltan se ven en gris (CSS .off) */
 const starsHTML = n => [0,1,2].map(i=>`<span class="star${i<n?'':' off'}">⭐</span>`).join('');
 
+function updateTop(){
+  const prog = loadProg(), n = Object.keys(LEVELS).length;
+  const tot = Object.keys(LEVELS).reduce((a,k)=>a+(prog[k]||0),0);
+  $('#totalPct').textContent = Math.round(tot/(n*3)*100);
+}
+
 function renderLevels(){
   const prog = loadProg();
   $('#levelList').innerHTML = '';
   Object.entries(LEVELS).forEach(([n,L])=>{
-    const st = prog[n] || 0;
+    const st = prog[n] || 0, open = +n === 1 || (prog[n-1]||0) >= UNLOCK_STARS;
+    const pct = Math.round(st/3*100);
     const b = document.createElement('button');
-    b.className = 'level' + (st===3 ? ' done' : '') + (L.special ? ' special' : '');
-    b.style.setProperty('--lc', L.color);
-    const tag = st===3 ? '¡Perfecto!' : st>0 ? '¡Sigue practicando!' : '¡Nuevo!';
-    b.setAttribute('aria-label', `${L.title}. ${L.desc}. ${st} de 3 estrellas`);
-    b.innerHTML = `<span class="ico">${L.icon}</span>
-                   <span class="txt"><b>${L.title}</b><small>${L.desc}</small></span>
-                   <span class="st">${starsHTML(st)}<span class="tag">${tag}</span></span>`;
-    b.onclick = ()=>startLevel(+n);
+    b.className = 'level lv'+n + (open ? '' : ' locked');
+    b.setAttribute('aria-label', `${L.title}. ${open ? st+' de 3 estrellas' : 'Bloqueado'}`);
+    b.innerHTML = `<span class="lvtop">${starsHTML(st)}</span>
+      ${open ? (st===3 ? '<span class="badge">¡Perfecto!</span>' : st===0 ? '<span class="badge">¡Nuevo!</span>' : '') : ''}
+      <span class="lvart">${L.emojis}</span>
+      <span class="lvinfo"><b>${L.title}</b><small>${open ? L.desc : '¡Desbloquea jugando!'}</small>
+        ${open && st>0 ? `<span class="meter"><span class="bar"><i style="width:${pct}%"></i></span><small>${pct}%</small></span>` : ''}</span>
+      ${open ? '' : '<span class="lock">🔒</span>'}`;
+    b.onclick = ()=>{
+      if(open) return startLevel(+n);
+      b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+      speak('Primero gana estrellas en el nivel anterior');
+    };
     $('#levelList').appendChild(b);
   });
+  updateTop();
   show('levels');
 }
 
@@ -256,7 +270,8 @@ function startLevel(n){
   const L = LEVELS[n];
   S = { n, pool:L.pool, queue:shuffle(L.pool).slice(0,ROUNDS), idx:0,
         firstTry:0, streak:0, best:0, stars:0, missed:false, locked:false, cur:null };
-  $('#levelTitle').textContent = L.title;
+  $('#levelIco').textContent = L.icon;
+  $('#levelTitle').innerHTML = `<small>Nivel ${n}:</small><b>${L.title.replace(/^Nivel \d+:\s*/,'')}</b>`;
   updateHud();
   show('game');
   nextRound();
@@ -264,9 +279,12 @@ function startLevel(n){
 }
 
 function updateHud(){
-  $('#bar').style.width = (S.idx/ROUNDS*100) + '%';
-  $('#streak').textContent = '🔥 ' + S.streak;
-  $('#stars').textContent = '⭐ ' + S.stars;
+  $('#steps').innerHTML = Array.from({length:ROUNDS},(_,i)=>{
+    const c = i < S.idx ? 'done' : i === S.idx ? 'cur' : '';
+    return (i ? `<span class="ln${i <= S.idx ? ' done' : ''}"></span>` : '') + `<span class="st ${c}">${i < S.idx ? '⭐' : i+1}</span>`;
+  }).join('');
+  $('#streak').textContent = S.streak;
+  $('#stars').textContent = S.stars;
 }
 
 function nextRound(){
@@ -275,10 +293,10 @@ function nextRound(){
   const distract = shuffle(S.pool.filter(k=>k!==S.cur)).slice(0,3);
   const opts = shuffle([S.cur, ...distract]);
   const box = $('#cards'); box.innerHTML = '';
-  opts.forEach(k=>{
+  opts.forEach((k,i)=>{
     const a = ANIMALS[k];
     const b = document.createElement('button');
-    b.className = 'card';
+    b.className = 'card c'+i;
     b.innerHTML = `<span class="em">${a.emoji}</span><span class="nm">${a.name}</span>`;
     b.onclick = ()=>choose(k, b);
     box.appendChild(b);
@@ -315,7 +333,6 @@ function showFact(k){
 }
 
 function finish(){
-  $('#bar').style.width = '100%';
   const stars = S.firstTry >= 5 ? 3 : S.firstTry >= 3 ? 2 : 1;
   const prog = loadProg();
   if((prog[S.n]||0) < stars){ prog[S.n] = stars; saveProg(prog); }
@@ -323,7 +340,8 @@ function finish(){
   $('#resTitle').textContent = stars===3 ? '¡Eres un experto!' : stars===2 ? '¡Muy bien hecho!' : '¡Buen intento!';
   $('#resEmoji').textContent = stars===3 ? '🏆' : stars===2 ? '🎉' : '👏';
   $('#resText').textContent = `Acertaste ${S.firstTry} de ${ROUNDS} a la primera. Mejor racha: ${S.best} 🔥`;
-  $('#btnNext').style.display = S.n < Object.keys(LEVELS).length ? '' : 'none';
+  $('#btnNext').style.display = (S.n < Object.keys(LEVELS).length && (prog[S.n]||0) >= UNLOCK_STARS) ? '' : 'none';
+  updateTop();
   show('result');
   sfx.win(); confetti();
   setTimeout(()=>speak(`¡Felicidades! Ganaste ${stars} ${stars===1?'estrella':'estrellas'}`), 900);
@@ -361,3 +379,4 @@ $('#btnAgain').onclick = ()=>startLevel(S.n);
 $('#btnNext').onclick = ()=>startLevel(S.n+1);
 $('#btnMenu').onclick = renderLevels;
 $('#btnReset').onclick = ()=>{ if(confirm('¿Borrar todas tus estrellas y empezar de nuevo?')){ saveProg({}); renderLevels(); } };
+updateTop();

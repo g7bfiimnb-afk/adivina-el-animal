@@ -5,39 +5,56 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Adivina el Animal 🐾</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🐾%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <canvas id="confetti"></canvas>
 
+<header class="top">
+  <div class="brand">🐶 <span>Adivina el Animal</span></div>
+  <div class="pill">🏆 <span class="two"><b>Trofeos</b><small>⭐ <span id="totalPct">0</span>%</small></span></div>
+</header>
+
 <main>
   <!-- BIENVENIDA -->
   <section id="welcome" class="screen active">
-    <div class="logo">🐶🐮🦁</div>
-    <h1>Adivina el Animal<br>por su Sonido</h1>
+    <div class="hero"><span>🐶</span><span>🐮</span><span>🦁</span><span>🐔</span></div>
+    <h1><span class="t1">Adivina el Animal</span><span class="t2">por su Sonido 🔊</span></h1>
     <p class="sub">¡Escucha con atención y elige al animal!</p>
     <button class="btn giant pulse" id="btnPlay">▶ JUGAR</button>
+    <div class="chips"><span>🔊 24 animales</span><span>🏆 5 niveles</span><span>⭐ ¡Aprende jugando!</span></div>
   </section>
 
   <!-- SELECTOR DE NIVEL -->
   <section id="levels" class="screen">
-    <h2>Elige tu nivel</h2>
+    <h2>Elige tu Nivel</h2>
     <p class="sub">Toca un nivel para empezar a jugar</p>
     <div id="levelList"></div>
-    <button class="btn small ghost" id="btnReset">🗑️ Reiniciar progreso</button>
+    <button class="btn small ghost" id="btnReset">🔄 Reiniciar progreso</button>
   </section>
 
   <!-- JUEGO -->
   <section id="game" class="screen">
     <header class="hud">
       <button class="icon-btn" id="btnHome" aria-label="Menú">🏠</button>
-      <div class="progress"><div id="bar"></div></div>
-      <div class="stats"><span id="streak">🔥 0</span> <span id="stars">⭐ 0</span></div>
+      <div class="lvl"><span id="levelIco">🐄</span><span id="levelTitle"></span></div>
+      <div id="steps" class="steps"></div>
+      <div class="pills">
+        <div class="pill">🔥 <b id="streak">0</b></div>
+        <div class="pill">⭐ <b id="stars">0</b></div>
+      </div>
       <button class="icon-btn" id="btnRestart" aria-label="Reiniciar nivel">🔄</button>
     </header>
-    <h3 id="levelTitle"></h3>
-    <button class="btn giant listen" id="btnListen">Escuchar Sonido 🔊</button>
-    <p id="hint" class="sub">¿Qué animal hace este sonido?</p>
+    <div class="mascot">🎧</div>
+    <div class="listen-panel">
+      <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <button class="btn listen" id="btnListen">🔊 ESCUCHAR SONIDO</button>
+      <div class="wave r" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <p id="hint" class="sub q">¿Qué animal hace este sonido?</p>
     <div id="cards"></div>
   </section>
 
