@@ -21,19 +21,7 @@ const SOUND_FILES = {
   mono:     'sounds/mono.mp3',
   lobo:     'sounds/lobo.mp3',
   rana:     'sounds/rana.mp3',
-  buho:     'sounds/buho.mp3',
-  ballena: 'sounds/ballena.mp3',
-  delfin: 'sounds/delfin.mp3',
-  foca: 'sounds/foca.mp3',
-  pinguino: 'sounds/pinguino.mp3',
-  nutria: 'sounds/nutria.mp3',
-  gaviota: 'sounds/gaviota.mp3',
-  tigre: 'sounds/tigre.mp3',
-  gorila: 'sounds/gorila.mp3',
-  orangutan: 'sounds/orangutan.mp3',
-  rinoceronte: 'sounds/rinoceronte.mp3',
-  jaguar: 'sounds/jaguar.mp3',
-  panda: 'sounds/panda.mp3'
+  buho:     'sounds/buho.mp3'
   // Si falta algún archivo, el juego usa el sonido sintetizado de ese animal.
 };
 
