@@ -10,7 +10,19 @@
    aquí su ruta. Si queda vacío, se usa el sonido sintetizado.
    Ejemplo:  perro: 'sounds/perro.mp3'                              */
 const SOUND_FILES = {
-  // perro: 'sounds/perro.mp3',
+  perro:    'sounds/perro.mp3',
+  vaca:     'sounds/vaca.mp3',
+  cerdo:    'sounds/cerdo.mp3',
+  oveja:    'sounds/oveja.mp3',
+  gato:     'sounds/gato.mp3',
+  gallo:    'sounds/gallo.mp3',
+  leon:     'sounds/leon.mp3',
+  elefante: 'sounds/elefante.mp3',
+  mono:     'sounds/mono.mp3',
+  lobo:     'sounds/lobo.mp3',
+  rana:     'sounds/rana.mp3',
+  buho:     'sounds/buho.mp3'
+  // Si falta algún archivo, el juego usa el sonido sintetizado de ese animal.
 };
 
 /* ---------- 2. DATOS DE ANIMALES ----------
