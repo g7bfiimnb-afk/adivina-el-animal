@@ -6,23 +6,34 @@
    ===================================================================== */
 
 /* ---------- 1. SONIDOS DE ARCHIVO (OPCIONAL) ----------
-   Para usar un .mp3 propio, copia el archivo en public/sounds/ y escribe
-   aquí su ruta. Si queda vacío, se usa el sonido sintetizado.
-   Ejemplo:  perro: 'sounds/perro.mp3'                              */
+   Para usar un .mp3 propio, coloca el archivo en sonidos/ dentro de tu
+   carpeta pública y escribe aquí su ruta. Si falla o no existe, se usa
+   el sonido sintetizado.                                             */
 const SOUND_FILES = {
-  perro:    'sounds/perro.mp3',
-  vaca:     'sounds/vaca.mp3',
-  cerdo:    'sounds/cerdo.mp3',
-  oveja:    'sounds/oveja.mp3',
-  gato:     'sounds/gato.mp3',
-  gallo:    'sounds/gallo.mp3',
-  leon:     'sounds/leon.mp3',
-  elefante: 'sounds/elefante.mp3',
-  mono:     'sounds/mono.mp3',
-  lobo:     'sounds/lobo.mp3',
-  rana:     'sounds/rana.mp3',
-  buho:     'sounds/buho.mp3'
-  // Si falta algún archivo, el juego usa el sonido sintetizado de ese animal.
+  perro:       'sonidos/perro.mp3',
+  vaca:        'sonidos/vaca.mp3',
+  cerdo:       'sonidos/cerdo.mp3',
+  oveja:       'sonidos/oveja.mp3',
+  gato:        'sonidos/gato.mp3',
+  gallo:       'sonidos/gallo.mp3',
+  leon:        'sonidos/leon.mp3',
+  elefante:    'sonidos/elefante.mp3',
+  mono:        'sonidos/mono.mp3',
+  lobo:        'sonidos/lobo.mp3',
+  rana:        'sonidos/rana.mp3',
+  buho:        'sonidos/buho.mp3',
+  ballena:     'sonidos/ballena.mp3',
+  delfin:      'sonidos/delfin.mp3',
+  foca:        'sonidos/foca.mp3',
+  pinguino:    'sonidos/pinguino.mp3',
+  nutria:      'sonidos/nutria.mp3',
+  gaviota:     'sonidos/gaviota.mp3',
+  tigre:       'sonidos/tigre.mp3',
+  gorila:      'sonidos/gorila.mp3',
+  orangutan:   'sonidos/orangutan.mp3',
+  rinoceronte: 'sonidos/rinoceronte.mp3',
+  jaguar:      'sonidos/jaguar.mp3',
+  panda:       'sonidos/panda.mp3'
 };
 
 /* ---------- 2. DATOS DE ANIMALES ----------
@@ -105,7 +116,8 @@ const ANIMALS = {
     fact:'Gracias a que lo cuidaron, el panda ya está mejor que antes. ¡Pasa casi todo el día comiendo bambú!',
     snd:[{t:'sawtooth',f:[520,440],s:0,d:.6,v:.3,lp:1800,vib:[28,35]},{t:'sawtooth',f:[500,420],s:.8,d:.6,v:.3,lp:1800,vib:[28,35]}]}
 };
-// Incluye todos los animales definidos en ANIMALS
+
+// Incluye todos los animales registrados en ANIMALS para Desafío Experto
 const ALL = Object.keys(ANIMALS);
 
 const LEVELS = {
