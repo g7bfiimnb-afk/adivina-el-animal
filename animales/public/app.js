@@ -6,34 +6,34 @@
    ===================================================================== */
 
 /* ---------- 1. SONIDOS DE ARCHIVO (OPCIONAL) ----------
-   Para usar un .mp3 propio, coloca el archivo en sonidos/ dentro de tu
+   Para usar un .mp3 propio, coloca el archivo en sounds/ dentro de tu
    carpeta pública y escribe aquí su ruta. Si falla o no existe, se usa
    el sonido sintetizado.                                             */
 const SOUND_FILES = {
-  perro:       'sonidos/perro.mp3',
-  vaca:        'sonidos/vaca.mp3',
-  cerdo:       'sonidos/cerdo.mp3',
-  oveja:       'sonidos/oveja.mp3',
-  gato:        'sonidos/gato.mp3',
-  gallo:       'sonidos/gallo.mp3',
-  leon:        'sonidos/leon.mp3',
-  elefante:    'sonidos/elefante.mp3',
-  mono:        'sonidos/mono.mp3',
-  lobo:        'sonidos/lobo.mp3',
-  rana:        'sonidos/rana.mp3',
-  buho:        'sonidos/buho.mp3',
-  ballena:     'sonidos/ballena.mp3',
-  delfin:      'sonidos/delfin.mp3',
-  foca:        'sonidos/foca.mp3',
-  pinguino:    'sonidos/pinguino.mp3',
-  nutria:      'sonidos/nutria.mp3',
-  gaviota:     'sonidos/gaviota.mp3',
-  tigre:       'sonidos/tigre.mp3',
-  gorila:      'sonidos/gorila.mp3',
-  orangutan:   'sonidos/orangutan.mp3',
-  rinoceronte: 'sonidos/rinoceronte.mp3',
-  jaguar:      'sonidos/jaguar.mp3',
-  panda:       'sonidos/panda.mp3'
+  perro:       'sounds/perro.mp3',
+  vaca:        'sounds/vaca.mp3',
+  cerdo:       'sounds/cerdo.mp3',
+  oveja:       'sounds/oveja.mp3',
+  gato:        'sounds/gato.mp3',
+  gallo:       'sounds/gallo.mp3',
+  leon:        'sounds/leon.mp3',
+  elefante:    'sounds/elefante.mp3',
+  mono:        'sounds/mono.mp3',
+  lobo:        'sounds/lobo.mp3',
+  rana:        'sounds/rana.mp3',
+  buho:        'sounds/buho.mp3',
+  ballena:     'sounds/ballena.mp3',
+  delfin:      'sounds/delfin.mp3',
+  foca:        'sounds/foca.mp3',
+  pinguino:    'sounds/pinguino.mp3',
+  nutria:      'sounds/nutria.mp3',
+  gaviota:     'sounds/gaviota.mp3',
+  tigre:       'sounds/tigre.mp3',
+  gorila:      'sounds/gorila.mp3',
+  orangutan:   'sounds/orangutan.mp3',
+  rinoceronte: 'sounds/rinoceronte.mp3',
+  jaguar:      'sounds/jaguar.mp3',
+  panda:       'sounds/panda.mp3'
 };
 
 /* ---------- 2. DATOS DE ANIMALES ----------
@@ -121,15 +121,15 @@ const ANIMALS = {
 const ALL = Object.keys(ANIMALS);
 
 const LEVELS = {
-  1:{ icon:'🐄', title:'Nivel 1: Granja y Mascotas', desc:'Animales de casa y de la granja',
+  1:{ icon:'🐄', color:'#ff7a59', title:'Nivel 1: Granja y Mascotas', desc:'Animales de casa y de la granja',
       pool:['perro','gato','vaca','gallo','cerdo','oveja'] },
-  2:{ icon:'🌴', title:'Nivel 2: Selva y Bosque', desc:'Animales salvajes',
+  2:{ icon:'🦁', color:'#34c759', title:'Nivel 2: Selva y Bosque', desc:'Animales salvajes',
       pool:['leon','elefante','mono','lobo','rana','buho'] },
-  3:{ icon:'🌊', title:'Nivel 3: Animales del Mar', desc:'Ballenas, delfines y más',
+  3:{ icon:'🐬', color:'#3bb8ff', title:'Nivel 3: Animales del Mar', desc:'Ballenas, delfines y más',
       pool:['ballena','delfin','foca','pinguino','nutria','gaviota'] },
-  4:{ icon:'🆘', title:'Nivel 4: En Peligro de Extinción', desc:'Animales que debemos proteger',
+  4:{ icon:'🐼', color:'#ff4d6d', title:'Nivel 4: En Peligro de Extinción', desc:'Animales que debemos proteger',
       pool:['tigre','gorila','orangutan','rinoceronte','jaguar','panda'] },
-  5:{ icon:'🏆', title:'Nivel 5: Desafío Experto', desc:'¡Todos los animales mezclados! Cuida tu racha',
+  5:{ icon:'🏆', color:'#9b7bff', special:true, title:'Nivel 5: Desafío Experto', desc:'¡Todos los animales mezclados! Cuida tu racha',
       pool:ALL }
 };
 const ROUNDS = 6;
@@ -200,7 +200,9 @@ function playAnimal(key){
   if('speechSynthesis' in window) speechSynthesis.cancel();
   if(SOUND_FILES[key]){
     const au = new Audio(SOUND_FILES[key]);
-    au.play().catch(()=>synth(key));
+    let fell = false; const fb = ()=>{ if(!fell){ fell = true; synth(key); } };
+    au.addEventListener('error', fb);
+    au.play().catch(fb);
     return;
   }
   synth(key);
@@ -228,15 +230,22 @@ function show(id){
   window.scrollTo(0,0);
 }
 
+/* Estrellas: la misma ⭐ siempre; las que faltan se ven en gris (CSS .off) */
+const starsHTML = n => [0,1,2].map(i=>`<span class="star${i<n?'':' off'}">⭐</span>`).join('');
+
 function renderLevels(){
   const prog = loadProg();
   $('#levelList').innerHTML = '';
   Object.entries(LEVELS).forEach(([n,L])=>{
     const st = prog[n] || 0;
     const b = document.createElement('button');
-    b.className = 'level';
-    b.innerHTML = `<span class="ico">${L.icon}</span><span><b>${L.title}</b><small>${L.desc}</small></span>
-                   <span class="st">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</span>`;
+    b.className = 'level' + (st===3 ? ' done' : '') + (L.special ? ' special' : '');
+    b.style.setProperty('--lc', L.color);
+    const tag = st===3 ? '¡Perfecto!' : st>0 ? '¡Sigue practicando!' : '¡Nuevo!';
+    b.setAttribute('aria-label', `${L.title}. ${L.desc}. ${st} de 3 estrellas`);
+    b.innerHTML = `<span class="ico">${L.icon}</span>
+                   <span class="txt"><b>${L.title}</b><small>${L.desc}</small></span>
+                   <span class="st">${starsHTML(st)}<span class="tag">${tag}</span></span>`;
     b.onclick = ()=>startLevel(+n);
     $('#levelList').appendChild(b);
   });
@@ -310,7 +319,7 @@ function finish(){
   const stars = S.firstTry >= 5 ? 3 : S.firstTry >= 3 ? 2 : 1;
   const prog = loadProg();
   if((prog[S.n]||0) < stars){ prog[S.n] = stars; saveProg(prog); }
-  $('#resStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3-stars);
+  $('#resStars').innerHTML = starsHTML(stars);
   $('#resTitle').textContent = stars===3 ? '¡Eres un experto!' : stars===2 ? '¡Muy bien hecho!' : '¡Buen intento!';
   $('#resEmoji').textContent = stars===3 ? '🏆' : stars===2 ? '🎉' : '👏';
   $('#resText').textContent = `Acertaste ${S.firstTry} de ${ROUNDS} a la primera. Mejor racha: ${S.best} 🔥`;
