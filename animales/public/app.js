@@ -65,9 +65,48 @@ const ANIMALS = {
     snd:[{t:'square',f:[220,420],s:0,d:.1,v:.25,lp:1100,vib:[40,40]},{t:'square',f:[220,420],s:.18,d:.1,v:.25,lp:1100,vib:[40,40]},{t:'square',f:[200,380],s:.5,d:.12,v:.25,lp:1100,vib:[40,40]},{t:'square',f:[200,380],s:.7,d:.12,v:.25,lp:1100,vib:[40,40]}]},
   buho:    { emoji:'🦉', name:'Búho',     say:'¡Uuu, uuu!',
     fact:'Los búhos pueden girar la cabeza casi por completo para ver hacia atrás.',
-    snd:[{t:'sine',f:[380,320],s:0,d:.4,v:.5,lp:700},{t:'sine',f:[380,320],s:.6,d:.4,v:.5,lp:700},{t:'sine',f:[380,300],s:1.2,d:.6,v:.5,lp:700}]}
+    snd:[{t:'sine',f:[380,320],s:0,d:.4,v:.5,lp:700},{t:'sine',f:[380,320],s:.6,d:.4,v:.5,lp:700},{t:'sine',f:[380,300],s:1.2,d:.6,v:.5,lp:700}]},
+  /* ---- Nivel 4: animales del mar ---- */
+  ballena:  { emoji:'🐋', name:'Ballena',  say:'¡Uuuuuuh!',
+    fact:'La ballena azul es el animal más grande que ha existido, y su canto se oye desde muy lejos.',
+    snd:[{t:'sine',f:[90,230],s:0,d:1.4,v:.5,vib:[.8,18]},{t:'sine',f:[230,110],s:1.4,d:1.6,v:.5,vib:[.8,22]},{t:'sine',f:[180,460],s:.3,d:1.2,v:.12}]},
+  delfin:   { emoji:'🐬', name:'Delfín',   say:'¡Iii, ii, ii!',
+    fact:'Los delfines se llaman entre ellos con silbidos propios, como si cada uno tuviera su nombre.',
+    snd:[{t:'sine',f:[1800,3200],s:0,d:.25,v:.2},{t:'sine',f:[3200,1500],s:.3,d:.3,v:.2},{t:'sine',f:[2000,3500],s:.75,d:.22,v:.2},{t:'square',f:[4200,4200],s:1.1,d:.04,v:.08,lp:6000},{t:'square',f:[4200,4200],s:1.2,d:.04,v:.08,lp:6000},{t:'square',f:[4200,4200],s:1.3,d:.04,v:.08,lp:6000}]},
+  foca:     { emoji:'🦭', name:'Foca',     say:'¡Ouf, ouf!',
+    fact:'Las focas pueden aguantar la respiración mucho tiempo mientras nadan bajo el agua.',
+    snd:[{t:'sawtooth',f:[280,170],s:0,d:.3,v:.4,lp:900,vib:[30,22]},{t:'sawtooth',f:[270,160],s:.45,d:.32,v:.4,lp:900,vib:[30,22]},{t:'noise',s:0,d:.25,v:.1,lp:700}]},
+  pinguino: { emoji:'🐧', name:'Pingüino', say:'¡Aaah, aaah!',
+    fact:'Los pingüinos no vuelan, pero nadan rapidísimo. ¡Los papás reconocen a su cría por la voz!',
+    snd:[{t:'sawtooth',f:[420,520],s:0,d:.25,v:.3,lp:2000,vib:[25,30]},{t:'sawtooth',f:[520,320],s:.28,d:.35,v:.3,lp:2000,vib:[25,30]},{t:'sawtooth',f:[420,520],s:.8,d:.25,v:.3,lp:2000,vib:[25,30]},{t:'sawtooth',f:[520,320],s:1.08,d:.35,v:.3,lp:2000,vib:[25,30]}]},
+  nutria:   { emoji:'🦦', name:'Nutria',   say:'¡Iik, iik!',
+    fact:'Las nutrias marinas duermen tomadas de la mano para que el mar no las separe.',
+    snd:[{t:'triangle',f:[1200,1900],s:0,d:.12,v:.35},{t:'triangle',f:[1200,1900],s:.2,d:.12,v:.35},{t:'triangle',f:[1300,2000],s:.4,d:.12,v:.35},{t:'triangle',f:[1900,1100],s:.65,d:.2,v:.35}]},
+  gaviota:  { emoji:'🐦', name:'Gaviota',  say:'¡Kiau, kiau!',
+    fact:'Las gaviotas pueden beber agua salada porque su cuerpo saca la sal por el pico.',
+    snd:[{t:'sawtooth',f:[1100,1700],s:0,d:.25,v:.25,lp:3500,vib:[12,40]},{t:'sawtooth',f:[1700,900],s:.25,d:.35,v:.25,lp:3500,vib:[12,40]},{t:'sawtooth',f:[1100,1700],s:.8,d:.25,v:.25,lp:3500,vib:[12,40]},{t:'sawtooth',f:[1700,900],s:1.05,d:.35,v:.25,lp:3500,vib:[12,40]}]},
+  /* ---- Nivel 5: animales en peligro de extinción ---- */
+  tigre:    { emoji:'🐯', name:'Tigre',    say:'¡Grrraaar!',
+    fact:'Quedan pocos tigres salvajes en el mundo. Cuidar sus selvas ayuda a salvarlos.',
+    snd:[{t:'sawtooth',f:[150,85],s:0,d:1.3,v:.5,lp:900,vib:[24,14]},{t:'noise',s:0,d:1.3,v:.25,lp:650}]},
+  gorila:   { emoji:'🦍', name:'Gorila',   say:'¡Uh, uh, uh!',
+    fact:'Los gorilas viven en familia, y cuando se emocionan se golpean el pecho como si fuera un tambor.',
+    snd:[{t:'sine',f:[220,170],s:0,d:.3,v:.45,lp:700},{t:'sine',f:[220,170],s:.4,d:.3,v:.45,lp:700},{t:'sine',f:[220,160],s:.8,d:.35,v:.45,lp:700},{t:'sine',f:[90,50],s:1.4,d:.08,v:.5},{t:'sine',f:[90,50],s:1.52,d:.08,v:.5},{t:'sine',f:[90,50],s:1.64,d:.08,v:.5},{t:'sine',f:[90,50],s:1.76,d:.08,v:.5},{t:'sine',f:[90,50],s:1.88,d:.08,v:.5}]},
+  orangutan:{ emoji:'🦧', name:'Orangután',say:'¡Uuuh, aaah!',
+    fact:'Los orangutanes construyen un nido nuevo en los árboles cada noche. Sus selvas están desapareciendo.',
+    snd:[{t:'sawtooth',f:[150,420],s:0,d:.7,v:.3,lp:1500,vib:[18,25]},{t:'sawtooth',f:[420,180],s:.7,d:.8,v:.3,lp:1500,vib:[18,25]},{t:'sawtooth',f:[160,300],s:1.6,d:.5,v:.3,lp:1200,vib:[22,20]}]},
+  rinoceronte:{ emoji:'🦏', name:'Rinoceronte', say:'¡Fuuff, grrr!',
+    fact:'El cuerno del rinoceronte es de queratina, igual que nuestras uñas. Hay que protegerlos de los cazadores.',
+    snd:[{t:'noise',s:0,d:.35,v:.35,lp:900},{t:'noise',s:.5,d:.3,v:.3,lp:800},{t:'sawtooth',f:[110,70],s:1.0,d:.6,v:.4,lp:600,vib:[26,10]}]},
+  jaguar:   { emoji:'🐆', name:'Jaguar',   say:'¡Grrr, rraaa!',
+    fact:'El jaguar es el felino más grande de América y en México está en peligro de extinción.',
+    snd:[{t:'sawtooth',f:[200,110],s:0,d:.3,v:.4,lp:1000,vib:[32,10]},{t:'sawtooth',f:[200,110],s:.4,d:.3,v:.4,lp:1000,vib:[32,10]},{t:'sawtooth',f:[210,90],s:.8,d:.7,v:.4,lp:1000,vib:[32,12]},{t:'noise',s:.8,d:.5,v:.12,lp:700}]},
+  panda:    { emoji:'🐼', name:'Panda',    say:'¡Beee, beee!',
+    fact:'Gracias a que lo cuidaron, el panda ya está mejor que antes. ¡Pasa casi todo el día comiendo bambú!',
+    snd:[{t:'sawtooth',f:[520,440],s:0,d:.6,v:.3,lp:1800,vib:[28,35]},{t:'sawtooth',f:[500,420],s:.8,d:.6,v:.3,lp:1800,vib:[28,35]}]}
 };
-const ALL = Object.keys(ANIMALS);
+// Nivel 3 mezcla sólo los 12 animales originales (granja y selva)
+const ALL = ['perro','gato','vaca','gallo','cerdo','oveja','leon','elefante','mono','lobo','rana','buho'];
 
 const LEVELS = {
   1:{ icon:'🐄', title:'Nivel 1: Granja y Mascotas', desc:'Animales de casa y de la granja',
@@ -75,7 +114,11 @@ const LEVELS = {
   2:{ icon:'🌴', title:'Nivel 2: Selva y Bosque', desc:'Animales salvajes',
       pool:['leon','elefante','mono','lobo','rana','buho'] },
   3:{ icon:'🏆', title:'Nivel 3: Desafío Experto', desc:'¡Todos mezclados! Cuida tu racha',
-      pool:ALL }
+      pool:ALL },
+  4:{ icon:'🌊', title:'Nivel 4: Animales del Mar', desc:'Ballenas, delfines y más',
+      pool:['ballena','delfin','foca','pinguino','nutria','gaviota'] },
+  5:{ icon:'🆘', title:'Nivel 5: En Peligro de Extinción', desc:'Animales que debemos proteger',
+      pool:['tigre','gorila','orangutan','rinoceronte','jaguar','panda'] }
 };
 const ROUNDS = 6;
 
@@ -259,7 +302,7 @@ function finish(){
   $('#resTitle').textContent = stars===3 ? '¡Eres un experto!' : stars===2 ? '¡Muy bien hecho!' : '¡Buen intento!';
   $('#resEmoji').textContent = stars===3 ? '🏆' : stars===2 ? '🎉' : '👏';
   $('#resText').textContent = `Acertaste ${S.firstTry} de ${ROUNDS} a la primera. Mejor racha: ${S.best} 🔥`;
-  $('#btnNext').style.display = S.n < 3 ? '' : 'none';
+  $('#btnNext').style.display = S.n < Object.keys(LEVELS).length ? '' : 'none';
   show('result');
   sfx.win(); confetti();
   setTimeout(()=>speak(`¡Felicidades! Ganaste ${stars} ${stars===1?'estrella':'estrellas'}`), 900);
