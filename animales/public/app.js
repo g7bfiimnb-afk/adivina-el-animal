@@ -66,7 +66,7 @@ const ANIMALS = {
   buho:    { emoji:'🦉', name:'Búho',     say:'¡Uuu, uuu!',
     fact:'Los búhos pueden girar la cabeza casi por completo para ver hacia atrás.',
     snd:[{t:'sine',f:[380,320],s:0,d:.4,v:.5,lp:700},{t:'sine',f:[380,320],s:.6,d:.4,v:.5,lp:700},{t:'sine',f:[380,300],s:1.2,d:.6,v:.5,lp:700}]},
-  /* ---- Nivel 4: animales del mar ---- */
+  /* ---- Animales del mar ---- */
   ballena:  { emoji:'🐋', name:'Ballena',  say:'¡Uuuuuuh!',
     fact:'La ballena azul es el animal más grande que ha existido, y su canto se oye desde muy lejos.',
     snd:[{t:'sine',f:[90,230],s:0,d:1.4,v:.5,vib:[.8,18]},{t:'sine',f:[230,110],s:1.4,d:1.6,v:.5,vib:[.8,22]},{t:'sine',f:[180,460],s:.3,d:1.2,v:.12}]},
@@ -85,7 +85,7 @@ const ANIMALS = {
   gaviota:  { emoji:'🐦', name:'Gaviota',  say:'¡Kiau, kiau!',
     fact:'Las gaviotas pueden beber agua salada porque su cuerpo saca la sal por el pico.',
     snd:[{t:'sawtooth',f:[1100,1700],s:0,d:.25,v:.25,lp:3500,vib:[12,40]},{t:'sawtooth',f:[1700,900],s:.25,d:.35,v:.25,lp:3500,vib:[12,40]},{t:'sawtooth',f:[1100,1700],s:.8,d:.25,v:.25,lp:3500,vib:[12,40]},{t:'sawtooth',f:[1700,900],s:1.05,d:.35,v:.25,lp:3500,vib:[12,40]}]},
-  /* ---- Nivel 5: animales en peligro de extinción ---- */
+  /* ---- Animales en peligro de extinción ---- */
   tigre:    { emoji:'🐯', name:'Tigre',    say:'¡Grrraaar!',
     fact:'Quedan pocos tigres salvajes en el mundo. Cuidar sus selvas ayuda a salvarlos.',
     snd:[{t:'sawtooth',f:[150,85],s:0,d:1.3,v:.5,lp:900,vib:[24,14]},{t:'noise',s:0,d:1.3,v:.25,lp:650}]},
@@ -105,20 +105,20 @@ const ANIMALS = {
     fact:'Gracias a que lo cuidaron, el panda ya está mejor que antes. ¡Pasa casi todo el día comiendo bambú!',
     snd:[{t:'sawtooth',f:[520,440],s:0,d:.6,v:.3,lp:1800,vib:[28,35]},{t:'sawtooth',f:[500,420],s:.8,d:.6,v:.3,lp:1800,vib:[28,35]}]}
 };
-// Nivel 3 mezcla sólo los 12 animales originales (granja y selva)
-const ALL = ['perro','gato','vaca','gallo','cerdo','oveja','leon','elefante','mono','lobo','rana','buho'];
+// Incluye todos los animales definidos en ANIMALS
+const ALL = Object.keys(ANIMALS);
 
 const LEVELS = {
   1:{ icon:'🐄', title:'Nivel 1: Granja y Mascotas', desc:'Animales de casa y de la granja',
       pool:['perro','gato','vaca','gallo','cerdo','oveja'] },
   2:{ icon:'🌴', title:'Nivel 2: Selva y Bosque', desc:'Animales salvajes',
       pool:['leon','elefante','mono','lobo','rana','buho'] },
-  3:{ icon:'🏆', title:'Nivel 3: Desafío Experto', desc:'¡Todos mezclados! Cuida tu racha',
-      pool:ALL },
-  4:{ icon:'🌊', title:'Nivel 4: Animales del Mar', desc:'Ballenas, delfines y más',
+  3:{ icon:'🌊', title:'Nivel 3: Animales del Mar', desc:'Ballenas, delfines y más',
       pool:['ballena','delfin','foca','pinguino','nutria','gaviota'] },
-  5:{ icon:'🆘', title:'Nivel 5: En Peligro de Extinción', desc:'Animales que debemos proteger',
-      pool:['tigre','gorila','orangutan','rinoceronte','jaguar','panda'] }
+  4:{ icon:'🆘', title:'Nivel 4: En Peligro de Extinción', desc:'Animales que debemos proteger',
+      pool:['tigre','gorila','orangutan','rinoceronte','jaguar','panda'] },
+  5:{ icon:'🏆', title:'Nivel 5: Desafío Experto', desc:'¡Todos los animales mezclados! Cuida tu racha',
+      pool:ALL }
 };
 const ROUNDS = 6;
 
